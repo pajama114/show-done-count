@@ -70,6 +70,18 @@ _orig_render_node = DeckBrowser._render_deck_node
 _OPTS_TD = re.compile(r"<td[^>]*class=['\"]?opts['\"]?")
 _OPTS_TH = re.compile(r"<th[^>]*class=['\"]?optscol['\"]?")
 
+# Anki 標準の CSS はデッキ名の幅を「画面幅 - 300px（3 列 + 歯車の分）」に制限している。
+# 完了列の分（約 80px）も差し引き、長いデッキ名は「…」で省略して横にはみ出さないようにする。
+_STYLE = """<style>
+td.decktd {
+    min-width: clamp(6em, calc(100vw - 380px), 15em);
+    max-width: calc(100vw - 380px);
+    text-overflow: ellipsis;
+}
+/* inline-block のままだと名前全体が「…」に置き換わってしまう */
+td.decktd a.deck { display: inline; }
+</style>"""
+
 
 def _render_tree(self, top, *args, **kwargs):
     global _counts_by_did
@@ -82,7 +94,7 @@ def _render_tree(self, top, *args, **kwargs):
     th = f"<th class=count>{_title()}</th>"
     m = _OPTS_TH.search(html)
     if m:
-        html = html[: m.start()] + th + html[m.start():]
+        html = _STYLE + html[: m.start()] + th + html[m.start():]
     return html
 
 
